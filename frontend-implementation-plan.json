@@ -1,0 +1,104 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Fix My Commission (admin-only, live) and complete Withdrawal/History setup",
+  "requirements": [
+    {
+      "id": "REQ-41",
+      "summary": "Restrict MyCommissionPage to show admin all users' commissions vs. regular users only their own, displaying only four fund commission rows (Gaming 15%, Stock 30%, Political 30%, Mix 25%) and Total Commission",
+      "acceptanceCriteria": [
+        "When logged in as Admin, MyCommissionPage shows commissions calculated from ALL users' fund activity entries in localStorage.",
+        "When logged in as a regular user, MyCommissionPage shows commissions calculated only from that user's own fund activity entries.",
+        "The page displays exactly four fund commission rows (Gaming 15%, Stock 30%, Political 30%, Mix 25%) and one Total Commission row — nothing else.",
+        "No debit totals, raw credit totals, extra tables, or unrelated sections appear on the page."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/lib/auth.ts",
+          "operation": "modify",
+          "description": "Add a new exported function `getAllUsersFundActivities()` that reads and returns fund activity entries from localStorage for ALL registered users (not just the current user). This function will be used by MyCommissionPage when the logged-in user is Admin to compute commissions across all users. Ensure the function reads from the same localStorage keys used by existing fund activity storage."
+        },
+        {
+          "path": "frontend/src/pages/MyCommissionPage.tsx",
+          "operation": "modify",
+          "description": "Refactor the commission calculation logic to check if the logged-in user is Admin (teamofindia97@gmail.com). If Admin, call the new `getAllUsersFundActivities()` from auth.ts to read ALL users' fund activity entries; otherwise, read only the current user's entries. Remove all extraneous tables, debit totals, and raw credit displays. Display ONLY four commission rows: Gaming Fund (15%), Stock Fund (30%), Political Fund (30%), Mix Fund (25%), plus one Total Commission row. Ensure no other data or sections appear on this page."
+        }
+      ]
+    },
+    {
+      "id": "REQ-42",
+      "summary": "Make MyCommissionPage commission values update continuously in real time by polling localStorage every 2–3 seconds, reflecting Live Fund Activity auto-generated entries without page reload",
+      "acceptanceCriteria": [
+        "Commission values re-calculate automatically every 2–3 seconds without a page reload.",
+        "As new entries are added by the Live Fund Activity auto-generator, the commission totals on MyCommissionPage update within the next polling cycle.",
+        "The 'Withdraw' button is present and navigates to the Withdrawal page.",
+        "No manual refresh or trigger is required at any time."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/MyCommissionPage.tsx",
+          "operation": "modify",
+          "description": "Add a `useEffect` hook with a `setInterval` that polls localStorage every 2–3 seconds (e.g., 2500ms) and re-reads fund activity data (via the user-scoped or admin-scoped helper from auth.ts). Update the component's commission state on each interval tick so that commission totals refresh automatically as Live Fund Activity generates new entries. Ensure the 'Withdraw' button remains functional and navigates to the Withdrawal page. Clean up the interval on component unmount."
+        }
+      ]
+    },
+    {
+      "id": "REQ-43",
+      "summary": "Extend WithdrawalRecord in auth.ts to include transactionId (string) and status (string, default 'Transfer Successfully') fields, ensuring backward compatibility",
+      "acceptanceCriteria": [
+        "WithdrawalRecord type in auth.ts has transactionId: string and status: string fields.",
+        "All functions creating withdrawal records populate both fields.",
+        "Existing records without these fields are read without errors, defaulting transactionId to '' and status to 'Transfer Successfully'."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/lib/auth.ts",
+          "operation": "modify",
+          "description": "Add two new fields to the WithdrawalRecord type: `transactionId: string` and `status: string`. Update all functions that create or write withdrawal records to populate these fields. When reading existing records from localStorage, apply default values (transactionId = '', status = 'Transfer Successfully') if the fields are missing, ensuring backward compatibility with old records."
+        }
+      ]
+    },
+    {
+      "id": "REQ-44",
+      "summary": "Ensure WithdrawalPage saves a complete withdrawal record (including auto-generated transactionId formatted as 'TXN' + timestamp + 4-char random suffix, and status 'Transfer Successfully') to localStorage and displays the transaction ID and status prominently on the success screen, with no 'demo' label",
+      "acceptanceCriteria": [
+        "Submitting a withdrawal saves a record to localStorage with amount, method, details, date/time, transactionId, and status.",
+        "The transactionId follows the format TXN + timestamp + 4-char random suffix.",
+        "The success screen shows the transaction ID and 'Transfer Successfully' prominently.",
+        "No 'demo' text or label appears anywhere in the withdrawal UI.",
+        "Admin's withdrawal submissions are also saved and visible in history."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/lib/auth.ts",
+          "operation": "modify",
+          "description": "Add a new exported helper function `generateTransactionId()` that generates a unique transaction ID in the format 'TXN' + YYYYMMDDHHmmss + 4-character random alphanumeric suffix (e.g., 'TXN20240601123456ABCD'). This function will be used by WithdrawalPage when saving withdrawal records."
+        },
+        {
+          "path": "frontend/src/pages/WithdrawalPage.tsx",
+          "operation": "modify",
+          "description": "Update the withdrawal submission flow to call `generateTransactionId()` from auth.ts when the user submits a withdrawal request. Save a complete withdrawal record to localStorage (via auth.ts) that includes: amount, method (USDT/Bank/UPI), associated details, current date/time, the generated transactionId, and status set to 'Transfer Successfully'. On the success screen, display the transaction ID and 'Transfer Successfully' status prominently. Remove any 'demo' text or label from the UI. Ensure Admin submissions are also saved and appear in history."
+        }
+      ]
+    },
+    {
+      "id": "REQ-45",
+      "summary": "Update WithdrawalHistoryPage to display all columns (Date, Time, Amount, Withdrawal Method, Bank/UPI/USDT details, Transaction ID, Status) with Admin seeing all withdrawal records, sorted most-recent-first, and showing 'Transfer Successfully' status",
+      "acceptanceCriteria": [
+        "Withdrawal history table has columns: Date, Time, Amount, Withdrawal Method, Bank/UPI/USDT details, Transaction ID, Status.",
+        "Admin sees all withdrawal records from all users including Admin's own demo submissions.",
+        "Status column shows 'Transfer Successfully' for all completed entries.",
+        "Transaction ID column shows the generated ID (e.g., TXN20240601123456ABCD) for each record.",
+        "Records are sorted most-recent-first.",
+        "No errors occur for old records that lack transactionId or status fields."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/WithdrawalHistoryPage.tsx",
+          "operation": "modify",
+          "description": "Add two new columns to the withdrawal history table: 'Transaction ID' and 'Status'. When rendering each withdrawal record, display the transactionId field (defaulting to empty string if missing) and the status field (defaulting to 'Transfer Successfully' if missing). Ensure the table includes Date, Time, Amount, Withdrawal Method, Bank/UPI/USDT details, Transaction ID, and Status. For Admin, fetch and display all withdrawal records from localStorage (including those submitted by Admin). Sort records by timestamp in descending order (most recent first). Handle missing transactionId/status fields gracefully to maintain backward compatibility."
+        }
+      ]
+    }
+  ]
+}

@@ -50,14 +50,14 @@ export default function BankAccountAddPage() {
           <Badge
             variant={account.isActive ? 'default' : 'secondary'}
             className={account.isActive
-              ? 'bg-success/20 text-success border-success/30'
-              : 'bg-muted/30 text-muted-foreground border-border/50'
+              ? 'bg-success/20 text-success border border-success/30'
+              : 'bg-destructive/10 text-destructive border border-destructive/30'
             }
           >
             {account.isActive ? (
               <><CheckCircle className="w-3 h-3 mr-1" />Active</>
             ) : (
-              <><XCircle className="w-3 h-3 mr-1" />Inactive</>
+              <><XCircle className="w-3 h-3 mr-1" />Deactivated</>
             )}
           </Badge>
           {isAdmin && user && (
@@ -164,7 +164,7 @@ export default function BankAccountAddPage() {
             allAccounts.map(([principal, accounts]) => (
               <div key={principal.toString()} className="space-y-2">
                 <p className="text-xs text-muted-foreground font-mono truncate px-1">
-                  User: {principal.toString().substring(0, 20)}...
+                  User: {principal.toString().slice(0, 20)}...
                 </p>
                 {accounts.map((acc, i) => renderAccount(acc, i, principal))}
               </div>

@@ -39,11 +39,6 @@ export default function Layout() {
                 </div>
               )}
               <span className="font-brand font-bold text-lg gold-text">KUBER PANEL</span>
-              {isAdmin && (
-                <span className="text-xs px-2 py-0.5 rounded-full bg-gold/20 text-gold border border-gold/30 font-medium">
-                  ADMIN
-                </span>
-              )}
             </Link>
 
             <div className="flex items-center gap-2">
@@ -81,17 +76,7 @@ export default function Layout() {
       {isLoggedIn && (
         <footer className="border-t border-border/30 py-4 text-center" style={{ background: 'oklch(0.13 0.02 250)' }}>
           <p className="text-muted-foreground/50 text-xs">
-            © {new Date().getFullYear()} Kuber Panel — Built with{' '}
-            <span className="text-gold">♥</span>{' '}
-            using{' '}
-            <a
-              href={`https://caffeine.ai/?utm_source=Caffeine-footer&utm_medium=referral&utm_content=${encodeURIComponent(window.location.hostname || 'kuber-panel')}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-gold/70 hover:text-gold transition-colors"
-            >
-              caffeine.ai
-            </a>
+            © {new Date().getFullYear()} Kuber Panel
           </p>
         </footer>
       )}

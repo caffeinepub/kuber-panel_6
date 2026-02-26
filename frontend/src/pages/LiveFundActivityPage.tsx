@@ -251,9 +251,7 @@ export default function LiveFundActivityPage() {
           {/* Admin info banner */}
           <div className="mb-4 p-3 rounded-xl bg-gold/5 border border-gold/20 flex items-center gap-2">
             <Zap className="w-4 h-4 text-gold flex-shrink-0" />
-            <p className="text-xs text-muted-foreground">
-              <span className="text-gold font-bold">Admin View</span> — Transactions auto-generate every 2.5 seconds with real-time timestamps. Always ON.
-            </p>
+            <p className="text-sm font-bold text-gold tracking-wide">BANK ACCOUNT ON</p>
           </div>
 
           <Tabs value={activeTab} onValueChange={setActiveTab}>

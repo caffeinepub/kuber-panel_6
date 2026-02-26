@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from '@tanstack/react-router';
-import { TrendingUp, RefreshCw, ArrowDownCircle, DollarSign } from 'lucide-react';
+import { TrendingUp, RefreshCw, ArrowDownCircle, DollarSign, Zap } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useActor } from '../hooks/useActor';
 import type { FundActivity } from '../backend';
@@ -29,7 +29,6 @@ export default function MyCommissionPage() {
 
   const [commissions, setCommissions] = useState<CommissionRow[]>([]);
   const [totalCommission, setTotalCommission] = useState(0);
-  const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
   const [isLoading, setIsLoading] = useState(true);
 
   const fetchAndCalculate = useCallback(async () => {
@@ -54,7 +53,6 @@ export default function MyCommissionPage() {
       const total = rows.reduce((sum, r) => sum + r.commission, 0);
       setCommissions(rows);
       setTotalCommission(total);
-      setLastUpdated(new Date());
       setIsLoading(false);
     } catch {
       setIsLoading(false);
@@ -85,9 +83,6 @@ export default function MyCommissionPage() {
             </div>
             <div>
               <h1 className="text-xl font-bold text-foreground">My Commission</h1>
-              <p className="text-xs text-muted-foreground">
-                {isAdmin ? 'All Users — Live Commission' : 'Your Live Commission'}
-              </p>
             </div>
           </div>
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -96,11 +91,12 @@ export default function MyCommissionPage() {
           </div>
         </div>
 
-        {/* Live indicator */}
-        <div className="flex items-center gap-2 px-3 py-2 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0" />
-          <span className="text-xs text-emerald-400 font-medium">
-            Auto-updating every 2.5s — Last: {lastUpdated.toLocaleTimeString()}
+        {/* Live Update Your Commission indicator */}
+        <div className="flex items-center gap-2 px-3 py-2 bg-gold/10 border border-gold/30 rounded-lg">
+          <Zap className="w-3.5 h-3.5 text-gold flex-shrink-0" />
+          <span className="w-2 h-2 rounded-full bg-gold animate-pulse flex-shrink-0" />
+          <span className="text-xs text-gold font-bold tracking-wide">
+            Live Update Your Commission
           </span>
         </div>
 

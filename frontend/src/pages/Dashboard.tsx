@@ -27,10 +27,10 @@ export default function Dashboard() {
 
   const options = [
     { title: 'Bank Account', subtitle: 'Add Account', icon: Building2, to: '/bank-account', color: 'text-blue-400' },
-    { title: 'Gaming Fund', subtitle: '15% Returns', icon: Gamepad2, to: '/fund-activity?type=gaming', color: 'text-cyan-400' },
-    { title: 'Stock Fund', subtitle: '30% Returns', icon: TrendingUp, to: '/fund-activity?type=stock', color: 'text-green-400' },
-    { title: 'Political Fund', subtitle: '30% Returns', icon: Vote, to: '/fund-activity?type=political', color: 'text-purple-400' },
-    { title: 'Mix Fund', subtitle: '25% Returns', icon: Shuffle, to: '/fund-activity?type=mix', color: 'text-orange-400' },
+    { title: 'Gaming Fund', subtitle: '15% Commission', icon: Gamepad2, to: '/fund-activity?type=gaming', color: 'text-cyan-400' },
+    { title: 'Stock Fund', subtitle: '30% Commission', icon: TrendingUp, to: '/fund-activity?type=stock', color: 'text-green-400' },
+    { title: 'Political Fund', subtitle: '30% Commission', icon: Vote, to: '/fund-activity?type=political', color: 'text-purple-400' },
+    { title: 'Mix Fund', subtitle: '25% Commission', icon: Shuffle, to: '/fund-activity?type=mix', color: 'text-orange-400' },
     { title: 'My Commission', subtitle: 'Earnings', icon: Award, to: '/commission', color: 'text-gold' },
     { title: 'Live Fund Activity', subtitle: 'Real-time', icon: Activity, to: '/fund-activity', color: 'text-red-400', badge: 'LIVE' },
     { title: 'Withdrawal', subtitle: 'USDT/Bank/UPI', icon: ArrowUpCircle, to: '/withdrawal', color: 'text-emerald-400' },
